@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+:root {
+  --background: #050a07;
+  --foreground: #f4f6f5;
+  --scroll-progress: 0;
+  --scroll-y-px: 0px;
+  
+  /* Brand athletic tokens */
+  --pitch-grass-1: #071f10;
+  --pitch-grass-2: #0e381d;
+  --pitch-line: rgba(255, 255, 255, 0.45);
+  --gold-accent: #dfb15b;
+  --gold-glow: rgba(223, 177, 91, 0.25);
+  --emerald-accent: #10b981;
+  --emerald-glow: rgba(16, 185, 129, 0.25);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-pitch-1: var(--pitch-grass-1);
+  --color-pitch-2: var(--pitch-grass-2);
+  --color-gold: var(--gold-accent);
+  --color-emerald-brand: var(--emerald-accent);
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+}
+
+/* Base resets & typography */
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+  background-color: var(--background);
+  selection-background-color: var(--gold-accent);
+  selection-color: #000000;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ============================================================ */
+/* PITCH CANVAS ENGINE: MOWED GRASS & MARKINGS PARALLAX         */
+/* ============================================================ */
+
+/* Infinite Repeating Mowed Grass Stripes (Zero external image assets) */
+.pitch-grass-layer {
+  background: repeating-linear-gradient(
+    0deg,
+    #06190d 0px,
+    #06190d 140px,
+    #0b2916 140px,
+    #0b2916 280px
+  );
+  background-size: 100% 280px;
+}
+
+/* Pitch Markings Layer: hardware-accelerated compositor translate */
+.pitch-markings-layer {
+  transform: translate3d(0, calc(var(--scroll-progress, 0) * -160px), 0);
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Native CSS Scroll-Driven Animation support */
+@supports (animation-timeline: scroll()) {
+  @keyframes pitch-parallax-scroll {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(0, -180px, 0);
+    }
+  }
+
+  html:not([data-device-tier="reduced-motion"]):not([data-device-tier="constrained"]) .pitch-markings-layer {
+    animation: pitch-parallax-scroll linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* ============================================================ */
+/* MANDATORY FALLBACKS: REDUCED MOTION & CONSTRAINED DEVICES    */
+/* ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .pitch-markings-layer {
+    transform: none !important;
+    animation: none !important;
+    will-change: auto !important;
+  }
+
+  .wandering-ball-stage {
+    display: none !important;
+  }
+
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Low-end / Data Saver device fallback */
+html[data-device-tier="constrained"] .pitch-markings-layer {
+  transform: none !important;
+  animation: none !important;
+  will-change: auto !important;
+}
+
+html[data-device-tier="constrained"] .wandering-ball-stage {
+  opacity: 0.7;
+}
+
+/* ============================================================ */
+/* DOUBLE-BEZEL / DOPPELRAND HARDWARE ARCHITECTURE               */
+/* ============================================================ */
+.bezel-shell {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.5rem;
+  padding: 0.375rem;
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
+}
+
+.bezel-core {
+  background: rgba(10, 15, 12, 0.88);
+  backdrop-filter: blur(12px);
+  border-radius: calc(1.5rem - 0.375rem);
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ============================================================ */
+/* BUTTON-IN-BUTTON / CTA HAPTIC STYLES                         */
+/* ============================================================ */
+.btn-island-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #f4f6f5;
+  color: #060b08;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  padding: 0.625rem 0.625rem 0.625rem 1.5rem;
+  border-radius: 9999px;
+  box-shadow: 0 4px 20px rgba(255, 255, 255, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: all 400ms cubic-bezier(0.32, 0.72, 0, 1);
+  white-space: nowrap;
+}
+
+.btn-island-primary:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(255, 255, 255, 0.25);
+}
+
+.btn-island-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-icon-bubble {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  background: #060b08;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.btn-island-primary:hover .btn-icon-bubble {
+  transform: translate(2px, -1px) scale(1.05);
+}
+
+/* Secondary Ghost Button */
+.btn-island-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4f6f5;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  transition: all 400ms cubic-bezier(0.32, 0.72, 0, 1);
+  white-space: nowrap;
+}
+
+.btn-island-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px);
+}
+
+.btn-island-secondary:active {
+  transform: scale(0.98);
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050d08;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #193822;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2b5e39;
+}
